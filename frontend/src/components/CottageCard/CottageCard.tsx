@@ -16,6 +16,7 @@ import {
   Trash2,
   CalendarDays,
   Clock3,
+  Tag,
 } from "lucide-react";
 
 import CottageDetails from "../CottageDetails/CottageDetails";
@@ -29,7 +30,12 @@ type CottageCardProps = {
   selectedCottages: CottageGuests[];
   selectedDates?: DateRange;
   nights: number;
+
+  // Cena jednego domku za cały wybrany pobyt
   price: number;
+  basePrice: number;
+  discount: number;
+
   isSelected: boolean;
   extras: Record<number, CottageExtras>;
   saunaSessions: SaunaSession[];
@@ -58,8 +64,7 @@ function toDateKey(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-// Dzień poprzedzający wyjazd to ostatni dzień,
-// w którym można rozpocząć sesję.
+// Ostatni dzień, w którym można rozpocząć sesję sauny
 function getLastStayDate(checkout: Date): string {
   const date = new Date(checkout);
   date.setDate(date.getDate() - 1);
@@ -103,6 +108,8 @@ export default function CottageCard({
   selectedDates,
   nights,
   price,
+  basePrice,
+  discount,
   isSelected,
   extras,
   saunaSessions,
@@ -115,15 +122,20 @@ export default function CottageCard({
   const language = i18n.resolvedLanguage ?? "pl";
 
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+
   const [saunaDate, setSaunaDate] = useState(() =>
     selectedDates?.from ? toDateKey(selectedDates.from) : "",
   );
+
   const [saunaTime, setSaunaTime] = useState("16:00");
   const [saunaError, setSaunaError] = useState("");
 
   // Dane testowe — później z backendu
   const availableCount: number = 2;
   const totalCount: number = 3;
+
+  // Czy pobyt zawiera rzeczywistą promocję?
+  const hasPromotion = discount > 0;
 
   const firstStayDate = selectedDates?.from
     ? toDateKey(selectedDates.from)
@@ -260,11 +272,31 @@ export default function CottageCard({
                 })}
           </p>
 
+          {/* CENA POBYTU I PROMOCJA */}
           <div className="cottage-card__footer">
             <div className="cottage-card__price-wrapper">
-              <strong className="cottage-card__price">
+              {hasPromotion && (
+                <span className="cottage-card__price-before">
+                  {formatPrice(basePrice, language)}
+                </span>
+              )}
+
+              <strong
+                className={`cottage-card__price ${
+                  hasPromotion ? "cottage-card__price--promotion" : ""
+                }`}
+              >
                 {formatPrice(price, language)}
               </strong>
+
+              {hasPromotion && (
+                <span className="cottage-card__savings">
+                  <Tag size={14} strokeWidth={1.8} aria-hidden="true" />
+                  {t("cottageCard.youSave", {
+                    amount: formatPrice(discount, language),
+                  })}
+                </span>
+              )}
 
               <span className="cottage-card__price-label">
                 {t("cottageCard.priceLabel")}
@@ -305,7 +337,6 @@ export default function CottageCard({
               };
 
               const baliaPrice = getBaliaPrice(cottageExtras.baliaDays);
-
               const cottageNumber = index + 1;
 
               return (

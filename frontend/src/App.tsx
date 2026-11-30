@@ -16,9 +16,10 @@ import type {
   SaunaSession,
 } from "./types/booking";
 
+import { getStayPrice } from "./data/mockPricing";
+
 import "./App.scss";
 
-const COTTAGE_PRICE = 1200;
 const SAUNA_SESSION_PRICE = 100;
 
 function getNights(from: Date, to: Date): number {
@@ -46,7 +47,7 @@ export default function App() {
   const [hasConfirmedGuests, setHasConfirmedGuests] = useState(false);
   const [isCottageSelected, setIsCottageSelected] = useState(false);
 
-  // Balia — osobno dla pozycji domków w rezerwacji
+  // Balia — osobno dla każdej pozycji rezerwacji
   const [extras, setExtras] = useState<Record<number, CottageExtras>>({});
 
   // Sauna — wspólna dla całej rezerwacji
@@ -61,10 +62,26 @@ export default function App() {
 
   const isSearchComplete = hasSelectedDates && hasConfirmedGuests;
 
+  // Liczba noclegów
   const nights =
     selectedDates?.from && selectedDates?.to
       ? getNights(selectedDates.from, selectedDates.to)
       : 0;
+
+  // Dynamiczna cena pobytu dla JEDNEGO domku.
+  // Używamy tej samej funkcji co w kalendarzu.
+  const stayPrice =
+    selectedDates?.from && selectedDates?.to
+      ? getStayPrice(selectedDates.from, selectedDates.to)
+      : {
+          nights: 0,
+          baseTotal: 0,
+          finalTotal: 0,
+          discountTotal: 0,
+        };
+
+  // Cena noclegów jednego domku po promocjach
+  const cottagePrice = stayPrice.finalTotal;
 
   function resetCheckout() {
     setIsCheckoutStep(false);
@@ -133,7 +150,7 @@ export default function App() {
     });
   }
 
-  // Usuń konkretną sesję
+  // Usuń konkretną sesję sauny
   function handleRemoveSaunaSession(session: SaunaSession) {
     setSaunaSessions((previous) =>
       previous.filter(
@@ -170,12 +187,11 @@ export default function App() {
   function handleSubmitBooking() {
     if (!hasAcceptedTerms) return;
 
-    setFormMessage(
-      "Formularz został poprawnie wypełniony. To wersja demonstracyjna — rezerwacja nie została wysłana i nie pobrano płatności.",
-    );
+    // Klucz tłumaczenia — BookingForm wyświetli tekst PL/EN
+    setFormMessage("bookingForm.demoSuccess");
   }
 
-  // Cena domków i prywatnych balii
+  // Ceny poszczególnych pozycji domków
   const bookingLines: BookingLine[] = selectedCottages.map((cottage) => {
     const cottageExtras = extras[cottage.id] ?? {
       baliaDays: 0,
@@ -187,16 +203,25 @@ export default function App() {
       id: cottage.id,
       adults: cottage.adults,
       children: cottage.children,
-      cottagePrice: COTTAGE_PRICE,
+
+      // Dynamiczna cena noclegów
+      cottageBasePrice: stayPrice.baseTotal,
+      cottageDiscount: stayPrice.discountTotal,
+      cottagePrice: stayPrice.finalTotal,
+
+      // Dodatki
       baliaDays: cottageExtras.baliaDays,
       baliaPrice,
-      total: COTTAGE_PRICE + baliaPrice,
+
+      // Cena domku po promocji + balia
+      total: stayPrice.finalTotal + baliaPrice,
     };
   });
 
-  // Sauna jest liczona tylko raz dla całej rezerwacji
+  // Sauna liczona tylko raz dla całej rezerwacji
   const saunaTotal = saunaSessions.length * SAUNA_SESSION_PRICE;
 
+  // Łączna cena po promocjach, z baliami i sauną
   const bookingTotal =
     bookingLines.reduce((sum, line) => sum + line.total, 0) + saunaTotal;
 
@@ -219,7 +244,7 @@ export default function App() {
           selectedCottages={selectedCottages}
           selectedDates={selectedDates}
           nights={nights}
-          cottagePrice={COTTAGE_PRICE}
+          cottagePrice={cottagePrice}
           isCottageSelected={isCottageSelected}
           extras={extras}
           saunaSessions={saunaSessions}

@@ -1,3 +1,4 @@
+
 @use "../../styles/settings" as *;
 
 .booking-calendar {
@@ -27,11 +28,11 @@
   --rdp-accent-color: #{$green-900};
   --rdp-accent-background-color: #{$green-900};
 
-  --rdp-day-width: 42px;
-  --rdp-day-height: 48px;
+  --rdp-day-width: 46px;
+  --rdp-day-height: 66px;
 
-  --rdp-day_button-width: 42px;
-  --rdp-day_button-height: 42px;
+  --rdp-day_button-width: 46px;
+  --rdp-day_button-height: 62px;
 
   --rdp-range_middle-background-color: #{$green-900};
   --rdp-range_middle-color: #{$white};
@@ -75,17 +76,79 @@
   font-weight: $font-regular;
 }
 
-// Dni
+// Dni kalendarza
+
+.booking-calendar .rdp-day {
+  min-width: 0;
+  height: 66px;
+}
 
 .booking-calendar .rdp-day_button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+
+  width: 100%;
+  max-width: 46px;
+  height: 62px;
+  padding: 3px 1px;
+
   font-family: inherit;
-  font-size: $fs-sm;
-  font-weight: $font-semibold;
   border: none;
-  border-radius: 50%;
+  border-radius: $radius-md;
   cursor: pointer;
 
-  transition: background-color $transition-fast;
+  transition:
+    background-color $transition-fast,
+    color $transition-fast;
+}
+
+.booking-calendar__day-number {
+  font-size: $fs-sm;
+  font-weight: $font-semibold;
+  line-height: 1.1;
+}
+
+.booking-calendar__day-prices {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+}
+
+.booking-calendar__current-price {
+  font-size: 9px;
+  font-weight: $font-semibold;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.booking-calendar__old-price {
+  font-size: 8px;
+  font-weight: $font-regular;
+  line-height: 1.1;
+  color: $text-secondary;
+  text-decoration: line-through;
+  white-space: nowrap;
+}
+
+// Promocje
+
+.booking-calendar
+  .rdp-day:not(.rdp-selected):not(.booking-calendar__preview)
+  .booking-calendar__day-button--promotion {
+  background-color: #e9f5ee;
+}
+
+.booking-calendar
+  .rdp-day:not(.rdp-selected):not(.booking-calendar__preview)
+  .booking-calendar__day-button--promotion
+  .booking-calendar__current-price {
+  color: #24754a;
 }
 
 // Hover dostępnych dni
@@ -99,6 +162,12 @@
     )
     .rdp-day_button:hover {
     background-color: $grey-100;
+  }
+
+  .booking-calendar
+    .rdp-day:not(.rdp-disabled):not(.rdp-selected)
+    .booking-calendar__day-button--promotion:hover {
+    background-color: #d6ebdf;
   }
 }
 
@@ -114,10 +183,23 @@
   cursor: not-allowed;
 }
 
-// Zaznaczony zakres
+// Zaznaczone dni
+
+.booking-calendar .rdp-selected {
+  background-color: $green-900;
+}
 
 .booking-calendar .rdp-selected .rdp-day_button {
   background-color: $green-900;
+  color: $white;
+}
+
+.booking-calendar
+  .rdp-selected
+  .booking-calendar__current-price,
+.booking-calendar
+  .rdp-selected
+  .booking-calendar__old-price {
   color: $white;
 }
 
@@ -129,6 +211,15 @@
 
 .booking-calendar .booking-calendar__preview .rdp-day_button {
   background-color: $green-900;
+  color: $white;
+}
+
+.booking-calendar
+  .booking-calendar__preview
+  .booking-calendar__current-price,
+.booking-calendar
+  .booking-calendar__preview
+  .booking-calendar__old-price {
   color: $white;
 }
 
@@ -161,6 +252,42 @@
   background-color: $grey-100;
 }
 
+// Legenda pod kalendarzem
+
+.booking-calendar__legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+
+  margin-top: $spacing-md;
+}
+
+.booking-calendar__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-sm;
+
+  font-size: $fs-xs;
+  color: $text-secondary;
+}
+
+.booking-calendar__legend-dot {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+
+  background-color: #e9f5ee;
+  border: 1px solid #90c7a4;
+  border-radius: 3px;
+}
+
+.booking-calendar__legend-description {
+  font-size: $fs-xs;
+  color: $text-secondary;
+}
+
 // Komunikaty
 
 .booking-calendar__error,
@@ -186,6 +313,68 @@
 .booking-calendar__preview-info--invalid {
   background-color: #fce8e8;
   color: #b42318;
+}
+
+// Podsumowanie ceny
+
+.booking-calendar__price-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: $spacing-sm $spacing-lg;
+  align-items: center;
+
+  margin-top: $spacing-md;
+  padding: $spacing-md;
+
+  background-color: $grey-50;
+  border: 1px solid $grey-100;
+  border-radius: $radius-md;
+}
+
+.booking-calendar__price-summary-info {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+  min-width: 0;
+
+  strong {
+    font-size: $fs-sm;
+    font-weight: $font-semibold;
+    color: $text-primary;
+  }
+
+  span {
+    font-size: $fs-xs;
+    color: $text-secondary;
+  }
+}
+
+.booking-calendar__price-summary-values {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: $spacing-xs;
+
+  strong {
+    font-size: $fs-lg;
+    font-weight: $font-bold;
+    color: $green-900;
+    white-space: nowrap;
+  }
+}
+
+.booking-calendar__price-before {
+  font-size: $fs-xs;
+  color: $text-secondary;
+  text-decoration: line-through;
+}
+
+.booking-calendar__savings {
+  grid-column: 1 / -1;
+
+  font-size: $fs-xs;
+  font-weight: $font-semibold;
+  color: #24754a;
 }
 
 // Dolny pasek
@@ -258,9 +447,62 @@
   }
 
   .booking-calendar .rdp-root {
-    --rdp-day-width: 38px;
-    --rdp-day-height: 44px;
-    --rdp-day_button-width: 38px;
-    --rdp-day_button-height: 38px;
+    --rdp-day-width: 40px;
+    --rdp-day-height: 64px;
+    --rdp-day_button-width: 40px;
+    --rdp-day_button-height: 60px;
+  }
+
+  .booking-calendar .rdp-day {
+    height: 64px;
+  }
+
+  .booking-calendar .rdp-day_button {
+    max-width: 40px;
+    height: 60px;
+  }
+
+  .booking-calendar__current-price {
+    font-size: 8px;
+  }
+
+  .booking-calendar__old-price {
+    font-size: 7px;
+  }
+
+  .booking-calendar__price-summary {
+    gap: $spacing-sm;
+  }
+
+  .booking-calendar__price-summary-values strong {
+    font-size: $fs-base;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-calendar .rdp-day_button {
+    transition: none;
+  }
+}
+
+// Usunięcie zaokrągleń z zaznaczonego zakresu
+// i podglądu zakresu na hover
+
+.booking-calendar {
+  .rdp-selected .rdp-day_button,
+  .booking-calendar__preview .rdp-day_button {
+    border-radius: 0;
+  }
+
+  .booking-calendar__preview-start,
+  .booking-calendar__preview-end {
+    border-radius: 0;
+  }
+
+  // Usunięcie okrągłej warstwy z początku i końca zakresu
+  .rdp-range_start,
+  .rdp-range_end,
+  .rdp-range_middle {
+    border-radius: 0;
   }
 }

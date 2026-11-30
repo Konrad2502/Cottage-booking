@@ -19,16 +19,25 @@
     "cottages_few": "Domki",
     "cottages_many": "Domków"
   },
-  "bookingCalendar": {
-    "ariaLabel": "Kalendarz wyboru dat pobytu",
-    "minNightsError": "Minimalna długość pobytu to {{count}} noce",
-    "minNights": "min. {{count}} noce",
-    "nights_one": "{{count}} noc",
-    "nights_few": "{{count}} noce",
-    "nights_many": "{{count}} nocy",
-    "clear": "Wyczyść",
-    "confirm": "Ustaw"
-  },
+ 
+"bookingCalendar": {
+  "ariaLabel": "Kalendarz wyboru dat pobytu",
+  "minNightsError": "Minimalna długość pobytu to {{count}} noce",
+  "minNights": "min. {{count}} noce",
+  "nights_one": "{{count}} noc",
+  "nights_few": "{{count}} noce",
+  "nights_many": "{{count}} nocy",
+  "clear": "Wyczyść",
+  "confirm": "Ustaw",
+  "pricePerNight": "Cena za noc / domek",
+  "promotion": "Promocja",
+  "dayPrice": "Cena za noc: {{price}}",
+  "discountedDayPrice": "Promocja {{percent}}%. Cena standardowa: {{original}}. Cena promocyjna: {{current}}",
+  "stayPrice": "Cena wybranego pobytu",
+  "oneCottage": "1 domek",
+  "youSave": "Oszczędzasz {{amount}}"
+}
+,
   "guestSelector": {
     "ariaLabel": "Wybór liczby gości i domków",
     "cottage": "Domek {{number}}",
@@ -56,6 +65,7 @@
     "viewDetails": "Zobacz",
     "title": "Całoroczny domek letniskowy",
     "description": "Komfortowy domek o powierzchni 56 m², idealny na wypoczynek w otoczeniu natury. Przytulne wnętrze z kominkiem zapewnia wygodny pobyt o każdej porze roku.",
+    "youSave": "Oszczędzasz {{amount}}",
     "amenities": {
       "guests": "Do 6 osób",
       "singleBeds": "3 × pojedyncze",

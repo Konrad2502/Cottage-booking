@@ -16,15 +16,24 @@
     "cottages_one": "Cottage",
     "cottages_other": "Cottages"
   },
-  "bookingCalendar": {
-    "ariaLabel": "Calendar for selecting stay dates",
-    "minNightsError": "The minimum stay is {{count}} nights",
-    "minNights": "min. {{count}} nights",
-    "nights_one": "{{count}} night",
-    "nights_other": "{{count}} nights",
-    "clear": "Clear",
-    "confirm": "Apply"
-  },
+  
+"bookingCalendar": {
+  "ariaLabel": "Calendar for selecting stay dates",
+  "minNightsError": "The minimum stay is {{count}} nights",
+  "minNights": "min. {{count}} nights",
+  "nights_one": "{{count}} night",
+  "nights_other": "{{count}} nights",
+  "clear": "Clear",
+  "confirm": "Apply",
+  "pricePerNight": "Price per night / cottage",
+  "promotion": "Special offer",
+  "dayPrice": "Price per night: {{price}}",
+  "discountedDayPrice": "{{percent}}% off. Regular price: {{original}}. Discounted price: {{current}}",
+  "stayPrice": "Price for selected stay",
+  "oneCottage": "1 cottage",
+  "youSave": "You save {{amount}}"
+}
+,
   "guestSelector": {
     "ariaLabel": "Select guests and cottages",
     "cottage": "Cottage {{number}}",
@@ -52,6 +61,7 @@
     "viewDetails": "View details",
     "title": "Year-round holiday cottage",
     "description": "A comfortable 56 m² cottage, perfect for relaxing surrounded by nature. Its cosy interior with a fireplace ensures a pleasant stay at any time of year.",
+    "youSave": "You save {{amount}}",
     "amenities": {
       "guests": "Up to 6 guests",
       "singleBeds": "3 × single beds",

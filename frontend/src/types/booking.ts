@@ -14,8 +14,20 @@ export type BookingLine = {
   id: number;
   adults: number;
   children: number;
+
+  // Cena pobytu przed promocją
+  cottageBasePrice: number;
+
+  // Łączna wartość rabatu na noclegi
+  cottageDiscount: number;
+
+  // Cena noclegów po promocji
   cottagePrice: number;
+
+  // Prywatna balia
   baliaDays: number;
   baliaPrice: number;
+
+  // Noclegi po rabacie + balia
   total: number;
 };

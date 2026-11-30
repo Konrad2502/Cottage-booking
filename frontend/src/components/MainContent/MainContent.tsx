@@ -76,6 +76,14 @@ export default function MainContent({
   onAcceptTerms,
   onSubmitBooking,
 }: MainContentProps) {
+  // Wszystkie domki mają obecnie ten sam cennik.
+  // Pobieramy więc informacje cenowe z pierwszej pozycji.
+  const firstBookingLine = bookingLines[0];
+
+  const cottageBasePrice = firstBookingLine?.cottageBasePrice ?? cottagePrice;
+
+  const cottageDiscount = firstBookingLine?.cottageDiscount ?? 0;
+
   return (
     <main className="main-content">
       <div className="main-content__left">
@@ -94,6 +102,8 @@ export default function MainContent({
             selectedDates={selectedDates}
             nights={nights}
             price={cottagePrice}
+            basePrice={cottageBasePrice}
+            discount={cottageDiscount}
             isSelected={isCottageSelected}
             extras={extras}
             saunaSessions={saunaSessions}
