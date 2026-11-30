@@ -22,6 +22,8 @@
   gap: $spacing-lg;
 }
 
+// Kafelki formularza
+
 .booking-form__card {
   display: flex;
   flex-direction: column;
@@ -47,6 +49,8 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: $spacing-lg;
 }
+
+// Pola formularza
 
 .booking-form__field {
   display: flex;
@@ -86,6 +90,16 @@
       border-color: $green-900;
       box-shadow: 0 0 0 3px rgba($green-900, 0.12);
     }
+
+    // Niepoprawne pole po próbie wysłania
+    &[aria-invalid="true"] {
+      border-color: #c62828;
+
+      &:focus {
+        border-color: #c62828;
+        box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.1);
+      }
+    }
   }
 
   textarea {
@@ -94,16 +108,46 @@
   }
 }
 
+// Komunikaty błędów
+
+.booking-form__error {
+  font-size: $fs-xs;
+  font-weight: $font-medium;
+  line-height: 1.5;
+  color: #c62828;
+}
+
+// Telefon
+
 .booking-form__phone {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr);
   gap: $spacing-sm;
-  min-width: 0;
 
-  select {
-    padding-inline: $spacing-sm;
-  }
+  min-width: 0;
 }
+
+.booking-form__phone-code {
+  min-width: 0;
+}
+
+// Etykieta dla czytników ekranu
+
+.booking-form__sr-only {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Godzina przyjazdu
 
 .booking-form__field--time {
   max-width: 220px;
@@ -137,6 +181,7 @@
 .booking-form__checkbox-label input,
 .booking-form__terms-label input {
   flex-shrink: 0;
+
   width: 18px;
   height: 18px;
 
@@ -191,6 +236,8 @@
     color: $green-900;
   }
 }
+
+// Komunikat testowy
 
 .booking-form__feedback {
   padding: $spacing-md;

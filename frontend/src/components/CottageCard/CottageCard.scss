@@ -32,8 +32,6 @@
   object-fit: cover;
 }
 
-// Przycisk Zobacz
-
 .cottage-card__details-button {
   position: absolute;
   right: $spacing-md;
@@ -94,8 +92,6 @@
   color: $text-secondary;
 }
 
-// Udogodnienia karty
-
 .cottage-card__amenities {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -116,8 +112,6 @@
     color: $green-900;
   }
 }
-
-// Dostępność
 
 .cottage-card__availability {
   font-size: $fs-sm;
@@ -186,7 +180,7 @@
   }
 }
 
-// Dodatki — wewnątrz głównej karty
+// Dodatki wewnątrz karty
 
 .cottage-card__extras {
   grid-column: 1 / -1;
@@ -263,8 +257,6 @@
   color: $text-secondary;
 }
 
-// Cena i licznik dodatków
-
 .cottage-card__extra-actions {
   display: flex;
   align-items: center;
@@ -292,6 +284,8 @@
     color: $text-secondary;
   }
 }
+
+// Licznik balii
 
 .cottage-card__counter {
   display: flex;
@@ -342,6 +336,185 @@
   color: $white;
 }
 
+// SAUNA — nowa sekcja
+
+.cottage-card__extra--sauna {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: $spacing-md;
+}
+
+.cottage-card__sauna-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $spacing-xs;
+
+  font-size: $fs-lg;
+  font-weight: $font-bold;
+  color: $green-900;
+
+  span {
+    font-size: $fs-xs;
+    font-weight: $font-regular;
+    color: $text-secondary;
+  }
+}
+
+// Wybór daty i godziny
+
+.cottage-card__sauna-form {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    auto;
+
+  align-items: end;
+  gap: $spacing-md;
+}
+
+.cottage-card__sauna-field {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+
+  min-width: 0;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+
+    font-size: $fs-sm;
+    font-weight: $font-medium;
+    color: $text-primary;
+
+    svg {
+      flex-shrink: 0;
+      color: $green-900;
+    }
+  }
+
+  input,
+  select {
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    padding: $spacing-sm $spacing-md;
+
+    background-color: $white;
+    border: 1px solid $grey-300;
+    border-radius: $radius-md;
+
+    color: $text-primary;
+    font: inherit;
+    font-size: $fs-sm;
+
+    &:focus-visible {
+      outline: 2px solid $green-900;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.cottage-card__sauna-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-sm;
+
+  min-height: 46px;
+  padding: $spacing-sm $spacing-md;
+
+  border: none;
+  border-radius: $radius-md;
+  background-color: $green-900;
+
+  color: $white;
+  font: inherit;
+  font-size: $fs-sm;
+  font-weight: $font-semibold;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid $green-900;
+    outline-offset: 3px;
+  }
+}
+
+.cottage-card__sauna-error {
+  font-size: $fs-xs;
+  line-height: 1.5;
+  color: #b42318;
+}
+
+.cottage-card__sauna-note {
+  font-size: $fs-xs;
+  line-height: 1.6;
+  color: $text-secondary;
+}
+
+// Lista wybranych sesji
+
+.cottage-card__sauna-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+
+  padding-top: $spacing-md;
+  border-top: 1px solid $grey-300;
+
+  h5 {
+    font-size: $fs-sm;
+    font-weight: $font-semibold;
+    color: $text-primary;
+  }
+}
+
+.cottage-card__sauna-session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-md;
+
+  padding: $spacing-sm $spacing-md;
+
+  background-color: $white;
+  border: 1px solid $grey-100;
+  border-radius: $radius-md;
+
+  span {
+    font-size: $fs-sm;
+    color: $text-primary;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+
+    background-color: $white;
+    border: 1px solid $grey-300;
+    border-radius: $radius-md;
+
+    color: #b42318;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid $green-900;
+      outline-offset: 2px;
+    }
+  }
+}
+
 // Hover
 
 @media (hover: hover) and (pointer: fine) {
@@ -358,9 +531,17 @@
   .cottage-card__counter-button--plus:not(:disabled):hover {
     background-color: rgba($green-900, 0.85);
   }
+
+  .cottage-card__sauna-add:hover {
+    background-color: rgba($green-900, 0.9);
+  }
+
+  .cottage-card__sauna-session button:hover {
+    background-color: #fff1f0;
+  }
 }
 
-// Animacja pojawiania się dodatków
+// Animacja
 
 @keyframes extras-slide-in {
   from {
@@ -383,6 +564,14 @@
 
   .cottage-card__image {
     height: 240px;
+  }
+
+  .cottage-card__sauna-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cottage-card__sauna-add {
+    grid-column: 1 / -1;
   }
 }
 
@@ -436,9 +625,16 @@
   .cottage-card__extra-price {
     align-items: flex-start;
   }
-}
 
-// Dostępność — ograniczenie animacji
+  .cottage-card__sauna-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cottage-card__sauna-add {
+    grid-column: auto;
+    width: 100%;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .cottage-card__extras {

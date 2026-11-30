@@ -1,11 +1,20 @@
-import { useState } from "react";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
+
+import type { Language } from "../../languages";
+
 import "./Navigation.scss";
 
-type Language = "pl" | "en";
-
 export default function Navigation() {
-  const [language, setLanguage] = useState<Language>("pl");
+  const { t, i18n } = useTranslation();
+
+  // Aktualny język z konfiguracji i18next
+  const language = i18n.resolvedLanguage;
+
+  // Zmiana języka całej aplikacji
+  function handleChangeLanguage(newLanguage: Language) {
+    void i18n.changeLanguage(newLanguage);
+  }
 
   return (
     <header className="navigation">
@@ -13,23 +22,27 @@ export default function Navigation() {
         DOMKI DŁUGOSZÓWKA
       </Link>
 
-      <nav className="navigation__actions" aria-label="Main navigation">
+      <nav
+        className="navigation__actions"
+        aria-label={t("navigation.mainNavigation")}
+      >
         <Link to="/my-booking" className="navigation__booking">
-          Moja rezerwacja
+          {t("navigation.myBooking")}
         </Link>
 
         <div
           className="navigation__languages"
           role="group"
-          aria-label="Wybierz język"
+          aria-label={t("navigation.chooseLanguage")}
         >
           <button
             type="button"
             className={`navigation__language ${
               language === "pl" ? "navigation__language--active" : ""
             }`}
-            onClick={() => setLanguage("pl")}
+            onClick={() => handleChangeLanguage("pl")}
             aria-pressed={language === "pl"}
+            lang="pl"
           >
             PL
           </button>
@@ -39,8 +52,9 @@ export default function Navigation() {
             className={`navigation__language ${
               language === "en" ? "navigation__language--active" : ""
             }`}
-            onClick={() => setLanguage("en")}
+            onClick={() => handleChangeLanguage("en")}
             aria-pressed={language === "en"}
+            lang="en"
           >
             EN
           </button>

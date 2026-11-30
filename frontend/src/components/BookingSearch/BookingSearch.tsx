@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
+
 import type { DateRange } from "@daypicker/react";
+
 import { CalendarDays, ChevronDown } from "lucide-react";
 
 import BookingCalendar from "../BookingCalendar/BookingCalendar";
@@ -24,12 +27,14 @@ type BookingSearchProps = {
 
 const MAX_COTTAGES = 3;
 
-// Dane testowe — później pobierzemy je z backendu.
+// Dane testowe — później pobierzemy je z backendu
 const availableCottages = 3;
 
-// Formatowanie daty
-function formatDate(date: Date): string {
-  return new Intl.DateTimeFormat("pl-PL", {
+// Formatowanie daty zależnie od języka
+function formatDate(date: Date, language: string): string {
+  const locale = language === "en" ? "en-GB" : "pl-PL";
+
+  return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -42,6 +47,11 @@ export default function BookingSearch({
   onConfirmDates,
   onConfirmGuests,
 }: BookingSearchProps) {
+  const { t, i18n } = useTranslation();
+
+  // Aktualny język
+  const language = i18n.resolvedLanguage ?? "pl";
+
   // Który popup jest obecnie otwarty?
   const [activePopup, setActivePopup] = useState<ActivePopup>(null);
 
@@ -103,6 +113,7 @@ export default function BookingSearch({
     updateBackdropPosition();
 
     window.addEventListener("resize", updateBackdropPosition);
+
     window.addEventListener("scroll", updateBackdropPosition, {
       passive: true,
     });
@@ -112,11 +123,8 @@ export default function BookingSearch({
 
     return () => {
       window.removeEventListener("resize", updateBackdropPosition);
-
       window.removeEventListener("scroll", updateBackdropPosition);
-
       document.removeEventListener("pointerdown", handleClickOutside);
-
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [activePopup]);
@@ -141,7 +149,6 @@ export default function BookingSearch({
   return (
     <>
       {/* WSPÓLNY OVERLAY */}
-
       {activePopup !== null &&
         createPortal(
           <div
@@ -158,25 +165,24 @@ export default function BookingSearch({
         className={`booking-search ${
           activePopup !== null ? "booking-search--open" : ""
         }`}
-        aria-label="Wyszukiwanie pobytu"
+        aria-label={t("bookingSearch.searchLabel")}
       >
         {/* WYBÓR DAT */}
-
         <div className="booking-search__calendar-wrapper" ref={calendarRef}>
           <button
             type="button"
             className={`booking-search__field ${
               isCalendarOpen ? "booking-search__field--active" : ""
             }`}
-            aria-label="Wybierz datę pobytu"
+            aria-label={t("bookingSearch.selectDates")}
             aria-expanded={isCalendarOpen}
             aria-controls={isCalendarOpen ? "booking-calendar" : undefined}
             onClick={() => handleTogglePopup("calendar")}
           >
             <span className="booking-search__text">
               {selectedDates?.from && selectedDates?.to
-                ? `${formatDate(selectedDates.from)} – ${formatDate(selectedDates.to)}`
-                : "Wybierz datę pobytu"}
+                ? `${formatDate(selectedDates.from, language)} – ${formatDate(selectedDates.to, language)}`
+                : t("bookingSearch.selectDates")}
             </span>
 
             <CalendarDays size={20} strokeWidth={1.8} aria-hidden="true" />
@@ -191,21 +197,36 @@ export default function BookingSearch({
         </div>
 
         {/* WYBÓR GOŚCI */}
-
         <div className="booking-search__guests-wrapper" ref={guestsRef}>
           <button
             type="button"
             className={`booking-search__field ${
               isGuestsOpen ? "booking-search__field--active" : ""
             }`}
-            aria-label="Wybierz liczbę gości"
+            aria-label={t("bookingSearch.selectGuests")}
             aria-expanded={isGuestsOpen}
             aria-controls={isGuestsOpen ? "guest-selector" : undefined}
             onClick={() => handleTogglePopup("guests")}
           >
             <span className="booking-search__text">
-              <strong>{totalAdults} x Dorośli</strong>, {totalChildren} x Dzieci
-              {cottageCount > 1 && `, ${cottageCount} x Domki`}
+              <strong>
+                {totalAdults} ×{" "}
+                {t("bookingSearch.adults", {
+                  count: totalAdults,
+                })}
+              </strong>
+              , {totalChildren} ×{" "}
+              {t("bookingSearch.children", {
+                count: totalChildren,
+              })}
+              {cottageCount > 1 && (
+                <>
+                  , {cottageCount} ×{" "}
+                  {t("bookingSearch.cottages", {
+                    count: cottageCount,
+                  })}
+                </>
+              )}
             </span>
 
             <ChevronDown size={20} strokeWidth={1.8} aria-hidden="true" />

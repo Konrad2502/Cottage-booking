@@ -6,6 +6,7 @@ import App from "./App.tsx";
 import "@fontsource-variable/manrope";
 import "./App.scss";
 import "./styles/mains.scss";
+import "./languages";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

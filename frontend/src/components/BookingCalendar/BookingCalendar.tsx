@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+
 import { DayPicker, type DateRange } from "@daypicker/react";
-import { pl } from "@daypicker/react/locale";
+import { pl, enGB } from "@daypicker/react/locale";
+
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import "@daypicker/react/style.css";
@@ -14,6 +17,7 @@ type BookingCalendarProps = {
 const MIN_NIGHTS = 2;
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
+// Obliczanie liczby noclegów
 function getNights(from: Date, to: Date): number {
   const start = Date.UTC(from.getFullYear(), from.getMonth(), from.getDate());
 
@@ -22,6 +26,7 @@ function getNights(from: Date, to: Date): number {
   return (end - start) / MILLISECONDS_PER_DAY;
 }
 
+// Porównywanie dni
 function isSameDay(first: Date, second: Date): boolean {
   return (
     first.getFullYear() === second.getFullYear() &&
@@ -30,37 +35,33 @@ function isSameDay(first: Date, second: Date): boolean {
   );
 }
 
-function formatNights(nights: number): string {
-  if (nights === 1) return "1 noc";
-
-  const lastDigit = nights % 10;
-  const lastTwoDigits = nights % 100;
-
-  if (
-    lastDigit >= 2 &&
-    lastDigit <= 4 &&
-    (lastTwoDigits < 12 || lastTwoDigits > 14)
-  ) {
-    return `${nights} noce`;
-  }
-
-  return `${nights} nocy`;
-}
-
 export default function BookingCalendar({
   initialRange,
   onConfirm,
 }: BookingCalendarProps) {
+  const { t, i18n } = useTranslation();
+
+  // Aktualny język
+  const language = i18n.resolvedLanguage ?? "pl";
+
+  // Lokalizacja kalendarza
+  const calendarLocale = language === "en" ? enGB : pl;
+
+  // Wybrany zakres
   const [range, setRange] = useState<DateRange | undefined>(initialRange);
 
+  // Dzień pod kursorem
   const [hoverDate, setHoverDate] = useState<Date | null>(null);
-  const [error, setError] = useState<string | null>(null);
+
+  // Błąd minimalnej długości pobytu
+  const [hasMinNightsError, setHasMinNightsError] = useState(false);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
   const hasCompleteRange = Boolean(range?.from && range?.to);
 
+  // Liczba noclegów w podglądzie
   const previewNights =
     range?.from && !range.to && hoverDate
       ? getNights(range.from, hoverDate)
@@ -68,40 +69,47 @@ export default function BookingCalendar({
 
   const hasValidPreview = previewNights !== null && previewNights >= MIN_NIGHTS;
 
+  // Kliknięcie konkretnego dnia
   function handleDayClick(day: Date) {
+    // Początek nowego zakresu
     if (!range?.from || range.to) {
       setRange({ from: day, to: undefined });
       setHoverDate(null);
-      setError(null);
+      setHasMinNightsError(false);
       return;
     }
 
     const nights = getNights(range.from, day);
 
+    // Kliknięcie wcześniejszej daty rozpoczyna nowy zakres
     if (nights <= 0) {
       setRange({ from: day, to: undefined });
       setHoverDate(null);
-      setError(null);
+      setHasMinNightsError(false);
       return;
     }
 
+    // Minimalnie 2 noce
     if (nights < MIN_NIGHTS) {
-      setError("Minimalna długość pobytu to 2 noce");
+      setHasMinNightsError(true);
       setHoverDate(day);
       return;
     }
 
+    // Poprawny zakres
     setRange({ from: range.from, to: day });
     setHoverDate(null);
-    setError(null);
+    setHasMinNightsError(false);
   }
 
+  // Czyszczenie wyboru
   function handleClear() {
     setRange(undefined);
     setHoverDate(null);
-    setError(null);
+    setHasMinNightsError(false);
   }
 
+  // Zatwierdzanie dat
   function handleConfirm() {
     if (!range?.from || !range?.to) return;
 
@@ -113,12 +121,12 @@ export default function BookingCalendar({
       className="booking-calendar"
       id="booking-calendar"
       role="region"
-      aria-label="Kalendarz wyboru dat pobytu"
+      aria-label={t("bookingCalendar.ariaLabel")}
     >
       <div className="booking-calendar__body">
         <DayPicker
           mode="range"
-          locale={pl}
+          locale={calendarLocale}
           weekStartsOn={1}
           numberOfMonths={2}
           pagedNavigation
@@ -127,7 +135,7 @@ export default function BookingCalendar({
           disabled={{ before: today }}
           selected={range}
           onSelect={() => {
-            // Sterujemy zakresem przez handleDayClick.
+            // Zakresem sterujemy przez handleDayClick.
           }}
           onDayClick={(day, modifiers) => {
             if (modifiers.disabled || modifiers.hidden) return;
@@ -182,13 +190,17 @@ export default function BookingCalendar({
           }}
         />
 
-        {error && (
+        {/* Błąd minimalnej liczby noclegów */}
+        {hasMinNightsError && (
           <p className="booking-calendar__error" role="alert">
-            {error}
+            {t("bookingCalendar.minNightsError", {
+              count: MIN_NIGHTS,
+            })}
           </p>
         )}
 
-        {!error && previewNights !== null && previewNights > 0 && (
+        {/* Podgląd liczby noclegów */}
+        {!hasMinNightsError && previewNights !== null && previewNights > 0 && (
           <p
             className={`booking-calendar__preview-info ${
               previewNights < MIN_NIGHTS
@@ -197,19 +209,24 @@ export default function BookingCalendar({
             }`}
           >
             {previewNights < MIN_NIGHTS
-              ? "min. 2 noce"
-              : formatNights(previewNights)}
+              ? t("bookingCalendar.minNights", {
+                  count: MIN_NIGHTS,
+                })
+              : t("bookingCalendar.nights", {
+                  count: previewNights,
+                })}
           </p>
         )}
       </div>
 
+      {/* Przyciski akcji */}
       <div className="booking-calendar__footer">
         <button
           type="button"
           className="booking-calendar__clear"
           onClick={handleClear}
         >
-          Wyczyść
+          {t("bookingCalendar.clear")}
         </button>
 
         <button
@@ -218,7 +235,7 @@ export default function BookingCalendar({
           onClick={handleConfirm}
           disabled={!hasCompleteRange}
         >
-          Ustaw
+          {t("bookingCalendar.confirm")}
         </button>
       </div>
     </div>

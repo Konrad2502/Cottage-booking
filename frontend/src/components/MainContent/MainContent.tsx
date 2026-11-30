@@ -6,10 +6,12 @@ import CottageCard from "../CottageCard/CottageCard";
 import WelcomeSection from "../WelcomeSection/WelecomeSection";
 
 import type { CottageGuests } from "../GuestSelector/GuestSelector";
+
 import type {
   CottageExtras,
   ExtraField,
   BookingLine,
+  SaunaSession,
 } from "../../types/booking";
 
 import "./MainContent.scss";
@@ -23,7 +25,11 @@ type MainContentProps = {
   nights: number;
   cottagePrice: number;
   isCottageSelected: boolean;
+
   extras: Record<number, CottageExtras>;
+  saunaSessions: SaunaSession[];
+  saunaTotal: number;
+
   bookingLines: BookingLine[];
   bookingTotal: number;
 
@@ -33,6 +39,9 @@ type MainContentProps = {
 
   onSelectCottage: () => void;
   onExtraChange: (cottageId: number, field: ExtraField, change: number) => void;
+  onAddSaunaSession: (session: SaunaSession) => void;
+  onRemoveSaunaSession: (session: SaunaSession) => void;
+
   onNextStep: () => void;
   onBackFromCheckout: () => void;
   onBackToOffer: () => void;
@@ -50,6 +59,8 @@ export default function MainContent({
   cottagePrice,
   isCottageSelected,
   extras,
+  saunaSessions,
+  saunaTotal,
   bookingLines,
   bookingTotal,
   isCheckoutStep,
@@ -57,6 +68,8 @@ export default function MainContent({
   formMessage,
   onSelectCottage,
   onExtraChange,
+  onAddSaunaSession,
+  onRemoveSaunaSession,
   onNextStep,
   onBackFromCheckout,
   onBackToOffer,
@@ -78,12 +91,16 @@ export default function MainContent({
         ) : (
           <CottageCard
             selectedCottages={selectedCottages}
+            selectedDates={selectedDates}
             nights={nights}
             price={cottagePrice}
             isSelected={isCottageSelected}
             extras={extras}
+            saunaSessions={saunaSessions}
             onSelect={onSelectCottage}
             onExtraChange={onExtraChange}
+            onAddSaunaSession={onAddSaunaSession}
+            onRemoveSaunaSession={onRemoveSaunaSession}
           />
         )}
       </div>
@@ -99,6 +116,8 @@ export default function MainContent({
           isCottageSelected={isCottageSelected}
           bookingLines={bookingLines}
           bookingTotal={bookingTotal}
+          saunaSessions={saunaSessions}
+          saunaTotal={saunaTotal}
           isCheckoutStep={isCheckoutStep}
           hasAcceptedTerms={hasAcceptedTerms}
           onNextStep={onNextStep}

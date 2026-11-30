@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Minus, Plus } from "lucide-react";
 
 import "./GuestSelector.scss";
@@ -25,6 +26,8 @@ export default function GuestSelector({
   availableCottages,
   onConfirm,
 }: GuestSelectorProps) {
+  const { t } = useTranslation();
+
   const [cottages, setCottages] = useState<CottageGuests[]>(() =>
     initialCottages.map((cottage) => ({ ...cottage })),
   );
@@ -95,19 +98,22 @@ export default function GuestSelector({
       className="guest-selector"
       id="guest-selector"
       role="region"
-      aria-label="Wybór liczby gości i domków"
+      aria-label={t("guestSelector.ariaLabel")}
     >
       <div className="guest-selector__body">
         {cottages.map((cottage, index) => {
-          const canIncreaseAdults = cottage.adults < MAX_ADULTS;
+          const cottageNumber = index + 1;
 
+          const canIncreaseAdults = cottage.adults < MAX_ADULTS;
           const canIncreaseChildren = cottage.children < MAX_CHILDREN;
 
           return (
             <div className="guest-selector__cottage" key={cottage.id}>
               <div className="guest-selector__cottage-header">
                 <h3 className="guest-selector__cottage-title">
-                  Domek {index + 1}
+                  {t("guestSelector.cottage", {
+                    number: cottageNumber,
+                  })}
                 </h3>
 
                 {cottages.length > 1 && index > 0 && (
@@ -115,16 +121,21 @@ export default function GuestSelector({
                     type="button"
                     className="guest-selector__remove"
                     onClick={() => handleRemoveCottage(cottage.id)}
-                    aria-label={`Usuń domek ${index + 1}`}
+                    aria-label={t("guestSelector.removeCottageAria", {
+                      number: cottageNumber,
+                    })}
                   >
-                    Usuń
+                    {t("guestSelector.remove")}
                   </button>
                 )}
               </div>
 
               <div className="guest-selector__cottage-content">
+                {/* Dorośli */}
                 <div className="guest-selector__guest-row">
-                  <span className="guest-selector__label">Dorośli</span>
+                  <span className="guest-selector__label">
+                    {t("guestSelector.adults")}
+                  </span>
 
                   <div className="guest-selector__counter">
                     <button
@@ -134,9 +145,11 @@ export default function GuestSelector({
                       onClick={() =>
                         handleUpdateGuests(cottage.id, "adults", -1)
                       }
-                      aria-label={`Zmniejsz liczbę dorosłych w domku ${index + 1}`}
+                      aria-label={t("guestSelector.decreaseAdults", {
+                        number: cottageNumber,
+                      })}
                     >
-                      <Minus size={16} />
+                      <Minus size={16} aria-hidden="true" />
                     </button>
 
                     <span className="guest-selector__count">
@@ -150,15 +163,20 @@ export default function GuestSelector({
                       onClick={() =>
                         handleUpdateGuests(cottage.id, "adults", 1)
                       }
-                      aria-label={`Zwiększ liczbę dorosłych w domku ${index + 1}`}
+                      aria-label={t("guestSelector.increaseAdults", {
+                        number: cottageNumber,
+                      })}
                     >
-                      <Plus size={16} />
+                      <Plus size={16} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
 
+                {/* Dzieci */}
                 <div className="guest-selector__guest-row">
-                  <span className="guest-selector__label">Dzieci 0–3 lat</span>
+                  <span className="guest-selector__label">
+                    {t("guestSelector.children")}
+                  </span>
 
                   <div className="guest-selector__counter">
                     <button
@@ -168,9 +186,11 @@ export default function GuestSelector({
                       onClick={() =>
                         handleUpdateGuests(cottage.id, "children", -1)
                       }
-                      aria-label={`Zmniejsz liczbę dzieci w domku ${index + 1}`}
+                      aria-label={t("guestSelector.decreaseChildren", {
+                        number: cottageNumber,
+                      })}
                     >
-                      <Minus size={16} />
+                      <Minus size={16} aria-hidden="true" />
                     </button>
 
                     <span className="guest-selector__count">
@@ -184,9 +204,11 @@ export default function GuestSelector({
                       onClick={() =>
                         handleUpdateGuests(cottage.id, "children", 1)
                       }
-                      aria-label={`Zwiększ liczbę dzieci w domku ${index + 1}`}
+                      aria-label={t("guestSelector.increaseChildren", {
+                        number: cottageNumber,
+                      })}
                     >
-                      <Plus size={16} />
+                      <Plus size={16} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -203,7 +225,7 @@ export default function GuestSelector({
           onClick={handleAddCottage}
           disabled={!canAddCottage}
         >
-          Dodaj domek
+          {t("guestSelector.addCottage")}
         </button>
 
         <button
@@ -211,7 +233,7 @@ export default function GuestSelector({
           className="guest-selector__confirm"
           onClick={handleConfirm}
         >
-          Ustaw
+          {t("guestSelector.confirm")}
         </button>
       </div>
     </div>

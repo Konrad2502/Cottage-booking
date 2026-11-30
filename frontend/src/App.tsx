@@ -8,7 +8,13 @@ import MainContent from "./components/MainContent/MainContent";
 import Footer from "./components/Footer/Footer";
 
 import type { CottageGuests } from "./components/GuestSelector/GuestSelector";
-import type { CottageExtras, ExtraField, BookingLine } from "./types/booking";
+
+import type {
+  CottageExtras,
+  ExtraField,
+  BookingLine,
+  SaunaSession,
+} from "./types/booking";
 
 import "./App.scss";
 
@@ -31,29 +37,24 @@ function calculateBaliaPrice(days: number): number {
 }
 
 export default function App() {
-  // Daty pobytu
   const [selectedDates, setSelectedDates] = useState<DateRange>();
 
-  // Goście i liczba domków
   const [selectedCottages, setSelectedCottages] = useState<CottageGuests[]>([
     { id: 1, adults: 2, children: 0 },
   ]);
 
   const [hasConfirmedGuests, setHasConfirmedGuests] = useState(false);
-
-  // Wybrana oferta
   const [isCottageSelected, setIsCottageSelected] = useState(false);
 
-  // Dodatki
+  // Balia — osobno dla pozycji domków w rezerwacji
   const [extras, setExtras] = useState<Record<number, CottageExtras>>({});
 
-  // Etap formularza rezerwacji
+  // Sauna — wspólna dla całej rezerwacji
+  const [saunaSessions, setSaunaSessions] = useState<SaunaSession[]>([]);
+
+  // Formularz rezerwacji
   const [isCheckoutStep, setIsCheckoutStep] = useState(false);
-
-  // Akceptacja warunku bezzwrotnej przedpłaty
   const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
-
-  // Komunikat po testowym wysłaniu formularza
   const [formMessage, setFormMessage] = useState("");
 
   const hasSelectedDates = Boolean(selectedDates?.from && selectedDates?.to);
@@ -74,7 +75,9 @@ export default function App() {
   function handleConfirmDates(range: DateRange) {
     setSelectedDates(range);
     setIsCottageSelected(false);
+
     setExtras({});
+    setSaunaSessions([]);
     resetCheckout();
   }
 
@@ -82,7 +85,9 @@ export default function App() {
     setSelectedCottages(cottages);
     setHasConfirmedGuests(true);
     setIsCottageSelected(false);
+
     setExtras({});
+    setSaunaSessions([]);
     resetCheckout();
   }
 
@@ -100,7 +105,6 @@ export default function App() {
     setExtras((previous) => {
       const current = previous[cottageId] ?? {
         baliaDays: 0,
-        saunaSessions: 0,
       };
 
       const nextValue = Math.max(0, Math.min(nights, current[field] + change));
@@ -115,7 +119,30 @@ export default function App() {
     });
   }
 
-  // Dalej: przechodzimy do formularza
+  // Dodaj sesję sauny do całej rezerwacji
+  function handleAddSaunaSession(session: SaunaSession) {
+    setSaunaSessions((previous) => {
+      const exists = previous.some(
+        (item) =>
+          item.date === session.date && item.startTime === session.startTime,
+      );
+
+      if (exists) return previous;
+
+      return [...previous, session];
+    });
+  }
+
+  // Usuń konkretną sesję
+  function handleRemoveSaunaSession(session: SaunaSession) {
+    setSaunaSessions((previous) =>
+      previous.filter(
+        (item) =>
+          item.date !== session.date || item.startTime !== session.startTime,
+      ),
+    );
+  }
+
   function handleNextStep() {
     if (!isSearchComplete || !isCottageSelected) return;
 
@@ -123,15 +150,15 @@ export default function App() {
     setFormMessage("");
   }
 
-  // Powrót z formularza do dodatków
   function handleBackFromCheckout() {
     resetCheckout();
   }
 
-  // Powrót z wybranej oferty do wyszukiwania
   function handleBackToOffer() {
     setIsCottageSelected(false);
     setExtras({});
+    setSaunaSessions([]);
+
     resetCheckout();
   }
 
@@ -143,21 +170,18 @@ export default function App() {
   function handleSubmitBooking() {
     if (!hasAcceptedTerms) return;
 
-    // Na razie nie wysyłamy danych do backendu.
     setFormMessage(
       "Formularz został poprawnie wypełniony. To wersja demonstracyjna — rezerwacja nie została wysłana i nie pobrano płatności.",
     );
   }
 
-  // Podsumowanie ceny dla każdego domku
+  // Cena domków i prywatnych balii
   const bookingLines: BookingLine[] = selectedCottages.map((cottage) => {
     const cottageExtras = extras[cottage.id] ?? {
       baliaDays: 0,
-      saunaSessions: 0,
     };
 
     const baliaPrice = calculateBaliaPrice(cottageExtras.baliaDays);
-    const saunaPrice = cottageExtras.saunaSessions * SAUNA_SESSION_PRICE;
 
     return {
       id: cottage.id,
@@ -165,14 +189,16 @@ export default function App() {
       children: cottage.children,
       cottagePrice: COTTAGE_PRICE,
       baliaDays: cottageExtras.baliaDays,
-      saunaSessions: cottageExtras.saunaSessions,
       baliaPrice,
-      saunaPrice,
-      total: COTTAGE_PRICE + baliaPrice + saunaPrice,
+      total: COTTAGE_PRICE + baliaPrice,
     };
   });
 
-  const bookingTotal = bookingLines.reduce((sum, line) => sum + line.total, 0);
+  // Sauna jest liczona tylko raz dla całej rezerwacji
+  const saunaTotal = saunaSessions.length * SAUNA_SESSION_PRICE;
+
+  const bookingTotal =
+    bookingLines.reduce((sum, line) => sum + line.total, 0) + saunaTotal;
 
   return (
     <div className="app">
@@ -196,6 +222,8 @@ export default function App() {
           cottagePrice={COTTAGE_PRICE}
           isCottageSelected={isCottageSelected}
           extras={extras}
+          saunaSessions={saunaSessions}
+          saunaTotal={saunaTotal}
           bookingLines={bookingLines}
           bookingTotal={bookingTotal}
           isCheckoutStep={isCheckoutStep}
@@ -203,6 +231,8 @@ export default function App() {
           formMessage={formMessage}
           onSelectCottage={handleSelectCottage}
           onExtraChange={handleExtraChange}
+          onAddSaunaSession={handleAddSaunaSession}
+          onRemoveSaunaSession={handleRemoveSaunaSession}
           onNextStep={handleNextStep}
           onBackFromCheckout={handleBackFromCheckout}
           onBackToOffer={handleBackToOffer}

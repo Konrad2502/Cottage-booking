@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import {
@@ -32,108 +33,78 @@ import { MdOutlinePool, MdHotTub } from "react-icons/md";
 import type { IconType } from "react-icons";
 import "./CottageDetails.scss";
 
-// Props komponentu
 type CottageDetailsProps = {
   onClose: () => void;
 };
 
-// Typ pojedynczego udogodnienia
 type Amenity = {
-  label: string;
+  labelKey: string;
   icon: IconType;
   extraPaid?: boolean;
 };
 
 // Zdjęcia domków
 const cottageImages = [
-  {
-    src: "/images/photo-1.jpg",
-    alt: "Domki Długoszówka – zdjęcie 1",
-  },
-  {
-    src: "/images/photo-2.webp",
-    alt: "Domki Długoszówka – zdjęcie 2",
-  },
-  {
-    src: "/images/photo-3.webp",
-    alt: "Domki Długoszówka – zdjęcie 3",
-  },
-  {
-    src: "/images/photo-4.webp",
-    alt: "Domki Długoszówka – zdjęcie 4",
-  },
-  {
-    src: "/images/photo-5.webp",
-    alt: "Domki Długoszówka – zdjęcie 5",
-  },
-  {
-    src: "/images/photo-6.webp",
-    alt: "Domki Długoszówka – zdjęcie 6",
-  },
-  {
-    src: "/images/photo-7.jpg",
-    alt: "Domki Długoszówka – zdjęcie 7",
-  },
-  {
-    src: "/images/photo-8.webp",
-    alt: "Domki Długoszówka – zdjęcie 8",
-  },
-  {
-    src: "/images/photo-9.webp",
-    alt: "Domki Długoszówka – zdjęcie 9",
-  },
-  {
-    src: "/images/photo-10.webp",
-    alt: "Domki Długoszówka – zdjęcie 10",
-  },
+  "/images/photo-1.jpg",
+  "/images/photo-2.webp",
+  "/images/photo-3.webp",
+  "/images/photo-4.webp",
+  "/images/photo-5.webp",
+  "/images/photo-6.webp",
+  "/images/photo-7.jpg",
+  "/images/photo-8.webp",
+  "/images/photo-9.webp",
+  "/images/photo-10.webp",
 ];
 
 // Podstawowe informacje o domku
 const cottageInfo: Amenity[] = [
-  { label: "Do 6 osób", icon: TbUsers },
-  { label: "56 m²", icon: TbDimensions },
-  { label: "3 łóżka pojedyncze", icon: TbBed },
-  { label: "1 łóżko podwójne", icon: TbBed },
-  { label: "Sofa dla 2 osób", icon: TbSofa },
-  { label: "Kominek", icon: TbFlame },
+  { labelKey: "guests", icon: TbUsers },
+  { labelKey: "area", icon: TbDimensions },
+  { labelKey: "singleBeds", icon: TbBed },
+  { labelKey: "doubleBed", icon: TbBed },
+  { labelKey: "sofa", icon: TbSofa },
+  { labelKey: "fireplace", icon: TbFlame },
 ];
 
 // Wyposażenie i udogodnienia
 const amenities: Amenity[] = [
-  { label: "Wi-Fi", icon: TbWifi },
-  { label: "Taras", icon: TbFence },
-  { label: "Ogrzewanie", icon: TbTemperature },
-  { label: "Leżak", icon: TbBeach },
-  { label: "Meble ogrodowe", icon: TbArmchair },
-  { label: "Grill", icon: TbGrill },
-  { label: "Czajnik", icon: TbTeapot },
-  { label: "Aneks kuchenny", icon: TbCooker },
-  { label: "Naczynia i sztućce", icon: TbToolsKitchen2 },
-  { label: "Telewizor", icon: TbDeviceTv },
-  { label: "Kominek", icon: TbFlame },
-  { label: "Prysznic", icon: FaShower },
-  { label: "Ręczniki", icon: PiTowel },
-  { label: "Suszarka do włosów", icon: PiHairDryer },
-  { label: "Parking", icon: TbParking },
-  { label: "Akceptujemy zwierzęta", icon: TbPaw },
-  { label: "Widok na ogród", icon: TbFlower },
-  { label: "Widok na las", icon: TbTrees },
-  { label: "Basen", icon: MdOutlinePool },
-  { label: "Sauna", icon: MdHotTub, extraPaid: true },
-  { label: "Balia wodna", icon: TbBath, extraPaid: true },
+  { labelKey: "wifi", icon: TbWifi },
+  { labelKey: "terrace", icon: TbFence },
+  { labelKey: "heating", icon: TbTemperature },
+  { labelKey: "sunLounger", icon: TbBeach },
+  { labelKey: "gardenFurniture", icon: TbArmchair },
+  { labelKey: "grill", icon: TbGrill },
+  { labelKey: "kettle", icon: TbTeapot },
+  { labelKey: "kitchenette", icon: TbCooker },
+  { labelKey: "kitchenware", icon: TbToolsKitchen2 },
+  { labelKey: "tv", icon: TbDeviceTv },
+  { labelKey: "fireplace", icon: TbFlame },
+  { labelKey: "shower", icon: FaShower },
+  { labelKey: "towels", icon: PiTowel },
+  { labelKey: "hairDryer", icon: PiHairDryer },
+  { labelKey: "parking", icon: TbParking },
+  { labelKey: "pets", icon: TbPaw },
+  { labelKey: "gardenView", icon: TbFlower },
+  { labelKey: "forestView", icon: TbTrees },
+  { labelKey: "pool", icon: MdOutlinePool },
+  { labelKey: "sauna", icon: MdHotTub, extraPaid: true },
+  { labelKey: "hotTub", icon: TbBath, extraPaid: true },
 ];
 
 export default function CottageDetails({ onClose }: CottageDetailsProps) {
+  const { t } = useTranslation();
+
   // Aktualne zdjęcie w galerii
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  // Referencja do całego okna modala
+  // Referencja do okna modala
   const dialogRef = useRef<HTMLElement | null>(null);
 
   // Referencja do przycisku zamykania
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  // Zapamiętujemy najnowszą funkcję onClose
+  // Najnowsza funkcja onClose
   const onCloseRef = useRef(onClose);
 
   useEffect(() => {
@@ -142,20 +113,17 @@ export default function CottageDetails({ onClose }: CottageDetailsProps) {
 
   // Obsługa modala
   useEffect(() => {
-    // Zapamiętujemy element, który miał fokus przed otwarciem
     const previouslyFocusedElement = document.activeElement;
 
-    // Zapamiętujemy wcześniejszy styl body
     const previousOverflow = document.body.style.overflow;
 
     // Blokujemy przewijanie strony
     document.body.style.overflow = "hidden";
 
-    // Przenosimy fokus na przycisk X
+    // Fokus na przycisku zamykania
     closeButtonRef.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
-      // Zamykanie klawiszem Escape
       if (event.key === "Escape") {
         event.preventDefault();
         onCloseRef.current();
@@ -192,28 +160,25 @@ export default function CottageDetails({ onClose }: CottageDetailsProps) {
 
     document.addEventListener("keydown", handleKeyDown);
 
-    // Cleanup po zamknięciu modala
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
 
-      // Przywracamy wcześniejsze przewijanie strony
+      // Przywracamy przewijanie strony
       document.body.style.overflow = previousOverflow;
 
-      // Przywracamy fokus na przycisk Zobacz
+      // Przywracamy poprzedni fokus
       if (previouslyFocusedElement instanceof HTMLElement) {
         previouslyFocusedElement.focus();
       }
     };
   }, []);
 
-  // Poprzednie zdjęcie
   function handlePreviousImage() {
     setCurrentImageIndex((previousIndex) =>
       previousIndex === 0 ? cottageImages.length - 1 : previousIndex - 1,
     );
   }
 
-  // Następne zdjęcie
   function handleNextImage() {
     setCurrentImageIndex((previousIndex) =>
       previousIndex === cottageImages.length - 1 ? 0 : previousIndex + 1,
@@ -222,14 +187,14 @@ export default function CottageDetails({ onClose }: CottageDetailsProps) {
 
   return (
     <>
-      {/* Przyciemnione tło modala */}
+      {/* Przyciemnione tło */}
       <div
         className="cottage-details__overlay"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Okno ze szczegółami domku */}
+      {/* Modal */}
       <section
         ref={dialogRef}
         className="cottage-details"
@@ -237,13 +202,13 @@ export default function CottageDetails({ onClose }: CottageDetailsProps) {
         aria-modal="true"
         aria-labelledby="cottage-details-title"
       >
-        {/* Przycisk zamykania */}
+        {/* Zamykanie */}
         <button
           ref={closeButtonRef}
           type="button"
           className="cottage-details__close"
           onClick={onClose}
-          aria-label="Zamknij szczegóły domku"
+          aria-label={t("cottageDetails.close")}
         >
           <TbX size={24} aria-hidden="true" />
         </button>
@@ -252,24 +217,27 @@ export default function CottageDetails({ onClose }: CottageDetailsProps) {
           {/* Nagłówek */}
           <div className="cottage-details__header">
             <h2 className="cottage-details__title" id="cottage-details-title">
-              Całoroczny domek letniskowy
+              {t("cottageDetails.title")}
             </h2>
 
             <p className="cottage-details__subtitle">
-              Komfortowy wypoczynek w otoczeniu natury
+              {t("cottageDetails.subtitle")}
             </p>
           </div>
 
           {/* Galeria zdjęć */}
           <div
             className="cottage-details__gallery"
-            aria-label="Galeria zdjęć domku"
+            role="group"
+            aria-label={t("cottageDetails.galleryLabel")}
           >
             {cottageImages.map((image, index) => (
               <img
-                key={image.src}
-                src={image.src}
-                alt={image.alt}
+                key={image}
+                src={image}
+                alt={t("cottageDetails.imageAlt", {
+                  number: index + 1,
+                })}
                 className={`cottage-details__image ${
                   index === currentImageIndex
                     ? "cottage-details__image--active"
@@ -279,14 +247,13 @@ export default function CottageDetails({ onClose }: CottageDetailsProps) {
               />
             ))}
 
-            {/* Przyciski przewijania zdjęć */}
             {cottageImages.length > 1 && (
               <div className="cottage-details__gallery-controls">
                 <button
                   type="button"
                   className="cottage-details__gallery-button"
                   onClick={handlePreviousImage}
-                  aria-label="Poprzednie zdjęcie"
+                  aria-label={t("cottageDetails.previousImage")}
                 >
                   <ChevronLeft size={22} strokeWidth={1.5} aria-hidden="true" />
                 </button>
@@ -295,7 +262,7 @@ export default function CottageDetails({ onClose }: CottageDetailsProps) {
                   type="button"
                   className="cottage-details__gallery-button"
                   onClick={handleNextImage}
-                  aria-label="Następne zdjęcie"
+                  aria-label={t("cottageDetails.nextImage")}
                 >
                   <ChevronRight
                     size={22}
@@ -306,7 +273,6 @@ export default function CottageDetails({ onClose }: CottageDetailsProps) {
               </div>
             )}
 
-            {/* Licznik zdjęć */}
             <span
               className="cottage-details__gallery-counter"
               aria-live="polite"
@@ -319,14 +285,14 @@ export default function CottageDetails({ onClose }: CottageDetailsProps) {
           {/* Podstawowe informacje */}
           <section className="cottage-details__section">
             <h3 className="cottage-details__section-title">
-              Informacje o domku
+              {t("cottageDetails.infoTitle")}
             </h3>
 
             <div className="cottage-details__info">
-              {cottageInfo.map(({ label, icon: Icon }) => (
-                <div className="cottage-details__info-item" key={label}>
+              {cottageInfo.map(({ labelKey, icon: Icon }) => (
+                <div className="cottage-details__info-item" key={labelKey}>
                   <Icon size={30} aria-hidden="true" />
-                  <span>{label}</span>
+                  <span>{t(`cottageDetails.info.${labelKey}`)}</span>
                 </div>
               ))}
             </div>
@@ -335,12 +301,12 @@ export default function CottageDetails({ onClose }: CottageDetailsProps) {
           {/* Wyposażenie */}
           <section className="cottage-details__section">
             <h3 className="cottage-details__section-title">
-              Wyposażenie i udogodnienia
+              {t("cottageDetails.amenitiesTitle")}
             </h3>
 
             <div className="cottage-details__amenities">
-              {amenities.map(({ label, icon: Icon, extraPaid }) => (
-                <div className="cottage-details__amenity" key={label}>
+              {amenities.map(({ labelKey, icon: Icon, extraPaid }) => (
+                <div className="cottage-details__amenity" key={labelKey}>
                   <Icon
                     size={30}
                     className="cottage-details__amenity-icon"
@@ -348,12 +314,12 @@ export default function CottageDetails({ onClose }: CottageDetailsProps) {
                   />
 
                   <span className="cottage-details__amenity-label">
-                    {label}
+                    {t(`cottageDetails.amenities.${labelKey}`)}
                   </span>
 
                   {extraPaid && (
                     <span className="cottage-details__amenity-extra">
-                      Dodatkowo płatne
+                      {t("cottageDetails.extraPaid")}
                     </span>
                   )}
                 </div>
@@ -361,68 +327,40 @@ export default function CottageDetails({ onClose }: CottageDetailsProps) {
             </div>
           </section>
 
-          {/* Opis */}
+          {/* Opis domku */}
           <section className="cottage-details__section">
-            <h3 className="cottage-details__section-title">Opis domku</h3>
+            <h3 className="cottage-details__section-title">
+              {t("cottageDetails.descriptionTitle")}
+            </h3>
 
             <div className="cottage-details__description">
+              <p>{t("cottageDetails.description.intro")}</p>
+
+              <p>{t("cottageDetails.description.interior")}</p>
+
+              <h4>{t("cottageDetails.description.relaxTitle")}</h4>
+
               <p>
-                Domki Długoszówka to idealne miejsce na wypoczynek w otoczeniu
-                natury, z dala od miejskiego zgiełku. Nasze komfortowe,
-                całoroczne domki doskonale sprawdzą się podczas rodzinnych
-                wakacji, romantycznego weekendu oraz pobytu w gronie przyjaciół.
+                {t("cottageDetails.description.hotTubText")}{" "}
+                <strong>{t("cottageDetails.description.hotTubPrice")}</strong>
               </p>
 
               <p>
-                Każdy domek o powierzchni 56 m² przeznaczony jest dla
-                maksymalnie 6 osób. Do dyspozycji gości pozostaje przytulny
-                salon z kominkiem, wygodne miejsca do spania, w pełni wyposażony
-                aneks kuchenny, łazienka z prysznicem oraz taras z meblami
-                ogrodowymi. W domkach znajdują się również telewizory i
-                bezpłatne Wi-Fi.
+                {t("cottageDetails.description.saunaText")}{" "}
+                <strong>{t("cottageDetails.description.saunaPrice")}</strong>{" "}
+                {t("cottageDetails.description.saunaBooking")}
               </p>
 
-              <h4>Relaks i odprężenie</h4>
+              <p>{t("cottageDetails.description.pool")}</p>
+
+              <h4>{t("cottageDetails.description.activitiesTitle")}</h4>
+
+              <p>{t("cottageDetails.description.activities")}</p>
+
+              <p>{t("cottageDetails.description.outdoors")}</p>
 
               <p>
-                Każdy domek posiada prywatną balię ogrodową opalaną drewnem, z
-                wodą podgrzewaną do około 38°C. Koszt korzystania wynosi
-                <strong> 200 zł za dobę lub 300 zł za dwie doby.</strong>
-              </p>
-
-              <p>
-                Na terenie obiektu dostępna jest również sauna fińska z beczką
-                do schładzania, wspólna dla trzech domków. Koszt wynosi
-                <strong> 100 zł od domku za 4 godziny.</strong> Korzystanie z
-                sauny wymaga wcześniejszego uzgodnienia terminu.
-              </p>
-
-              <p>
-                W sezonie od początku maja do końca września goście mogą
-                korzystać z dużego basenu zewnętrznego o wymiarach 10 × 5 m.
-              </p>
-
-              <h4>Atrakcje i aktywny wypoczynek</h4>
-
-              <p>
-                Na terenie Długoszówki znajduje się pełnowymiarowe boisko do
-                siatkówki plażowej, plac zabaw dla dzieci oraz wyjątkowa zagroda
-                z alpakami. Goście mają także do dyspozycji rowery, z których
-                mogą korzystać bezpłatnie w ramach pobytu.
-              </p>
-
-              <p>
-                Miłośnicy spokojnego wypoczynku mogą odpoczywać na hamakach,
-                huśtawkach i leżakach, a wieczory spędzać przy wspólnym ognisku
-                lub grillu.
-              </p>
-
-              <p>
-                <strong>
-                  Domki Długoszówka to połączenie komfortu, relaksu i aktywnego
-                  wypoczynku — idealne miejsce, aby zwolnić tempo i cieszyć się
-                  bliskością natury.
-                </strong>
+                <strong>{t("cottageDetails.description.conclusion")}</strong>
               </p>
             </div>
           </section>

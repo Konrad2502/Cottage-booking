@@ -1,10 +1,14 @@
 
 export type CottageExtras = {
   baliaDays: number;
-  saunaSessions: number;
 };
 
 export type ExtraField = keyof CottageExtras;
+
+export type SaunaSession = {
+  date: string; // YYYY-MM-DD
+  startTime: string; // HH:mm
+};
 
 export type BookingLine = {
   id: number;
@@ -12,8 +16,6 @@ export type BookingLine = {
   children: number;
   cottagePrice: number;
   baliaDays: number;
-  saunaSessions: number;
   baliaPrice: number;
-  saunaPrice: number;
   total: number;
 };
