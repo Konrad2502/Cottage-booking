@@ -31,7 +31,7 @@ type CottageCardProps = {
   selectedDates?: DateRange;
   nights: number;
 
-  // Cena jednego domku za cały wybrany pobyt
+  // Cena jednego domku za cały pobyt
   price: number;
   basePrice: number;
   discount: number;
@@ -39,6 +39,7 @@ type CottageCardProps = {
   isSelected: boolean;
   extras: Record<number, CottageExtras>;
   saunaSessions: SaunaSession[];
+
   onSelect: () => void;
   onExtraChange: (
     cottageId: number,
@@ -52,10 +53,10 @@ type CottageCardProps = {
 const SAUNA_PRICE = 100;
 const SAUNA_HOURS = 4;
 
-// Na razie godziny demonstracyjne.
+// Godziny demonstracyjne — później z backendu
 const SAUNA_START_TIMES = ["12:00", "16:00", "20:00"];
 
-// Zamienia datę lokalną na YYYY-MM-DD bez konwersji na UTC.
+// Format lokalnej daty: YYYY-MM-DD
 function toDateKey(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -64,7 +65,7 @@ function toDateKey(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-// Ostatni dzień, w którym można rozpocząć sesję sauny
+// Ostatni dzień pobytu, w którym można rozpocząć sesję
 function getLastStayDate(checkout: Date): string {
   const date = new Date(checkout);
   date.setDate(date.getDate() - 1);
@@ -72,6 +73,7 @@ function getLastStayDate(checkout: Date): string {
   return toDateKey(date);
 }
 
+// Formatowanie ceny
 function formatPrice(price: number, language: string): string {
   return price.toLocaleString(language === "en" ? "en-GB" : "pl-PL", {
     style: "currency",
@@ -79,6 +81,7 @@ function formatPrice(price: number, language: string): string {
   });
 }
 
+// Formatowanie daty
 function formatDate(dateKey: string, language: string): string {
   const [year, month, day] = dateKey.split("-").map(Number);
   const date = new Date(year, month - 1, day);
@@ -90,12 +93,14 @@ function formatDate(dateKey: string, language: string): string {
   }).format(date);
 }
 
+// Obliczanie godziny zakończenia sesji sauny
 function getEndTime(startTime: string): string {
   const [hours, minutes] = startTime.split(":").map(Number);
 
   return `${String((hours + SAUNA_HOURS) % 24).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
+// Obliczanie ceny balii
 function getBaliaPrice(days: number): number {
   if (days <= 0) return 0;
   if (days === 1) return 200;
@@ -119,24 +124,13 @@ export default function CottageCard({
   onRemoveSaunaSession,
 }: CottageCardProps) {
   const { t, i18n } = useTranslation();
+
   const language = i18n.resolvedLanguage ?? "pl";
 
+  // Modal ze szczegółami domku
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
-  const [saunaDate, setSaunaDate] = useState(() =>
-    selectedDates?.from ? toDateKey(selectedDates.from) : "",
-  );
-
-  const [saunaTime, setSaunaTime] = useState("16:00");
-  const [saunaError, setSaunaError] = useState("");
-
-  // Dane testowe — później z backendu
-  const availableCount: number = 2;
-  const totalCount: number = 3;
-
-  // Czy pobyt zawiera rzeczywistą promocję?
-  const hasPromotion = discount > 0;
-
+  // Daty pobytu
   const firstStayDate = selectedDates?.from
     ? toDateKey(selectedDates.from)
     : "";
@@ -145,12 +139,29 @@ export default function CottageCard({
     ? getLastStayDate(selectedDates.to)
     : "";
 
+  // Lokalny wybór daty i godziny sauny.
+  // Stan zostanie zainicjalizowany ponownie,
+  // gdy MainContent zmieni key komponentu.
+  const [saunaDate, setSaunaDate] = useState(firstStayDate);
+  const [saunaTime, setSaunaTime] = useState("16:00");
+  const [saunaError, setSaunaError] = useState("");
+
+  // Dane testowe — później z backendu
+  const availableCount: number = 2;
+  const totalCount: number = 3;
+
+  // Czy pobyt obejmuje rzeczywistą promocję?
+  const hasPromotion = discount > 0;
+
+  // Dostępne godziny sauny
   const availableTimes = SAUNA_START_TIMES.filter(
     (time) => saunaDate !== firstStayDate || time >= "16:00",
   );
 
+  // Koszt wszystkich sesji sauny
   const saunaTotal = saunaSessions.length * SAUNA_PRICE;
 
+  // Sortowanie sesji chronologicznie
   const sortedSaunaSessions = [...saunaSessions].sort((first, second) =>
     `${first.date}T${first.startTime}`.localeCompare(
       `${second.date}T${second.startTime}`,
@@ -161,13 +172,14 @@ export default function CottageCard({
     setSaunaDate(value);
     setSaunaError("");
 
-    // W dniu przyjazdu sesja nie może rozpoczynać się przed 16:00.
+    // W dniu przyjazdu sauna najwcześniej od 16:00
     if (value === firstStayDate && saunaTime < "16:00") {
       setSaunaTime("16:00");
     }
   }
 
   function handleAddSauna() {
+    // Sprawdzamy datę i godzinę
     if (
       !saunaDate ||
       saunaDate < firstStayDate ||
@@ -175,9 +187,11 @@ export default function CottageCard({
       !availableTimes.includes(saunaTime)
     ) {
       setSaunaError(t("cottageCard.extras.invalidSaunaDate"));
+
       return;
     }
 
+    // Nie dodajemy dwa razy tego samego terminu
     const alreadySelected = saunaSessions.some(
       (session) =>
         session.date === saunaDate && session.startTime === saunaTime,
@@ -185,6 +199,7 @@ export default function CottageCard({
 
     if (alreadySelected) {
       setSaunaError(t("cottageCard.extras.saunaDuplicate"));
+
       return;
     }
 
@@ -226,6 +241,7 @@ export default function CottageCard({
             </p>
           </div>
 
+          {/* WYPOSAŻENIE */}
           <div className="cottage-card__amenities">
             <div className="cottage-card__amenity">
               <Users size={20} strokeWidth={1.5} aria-hidden="true" />
@@ -263,24 +279,29 @@ export default function CottageCard({
             </div>
           </div>
 
+          {/* DOSTĘPNOŚĆ — DANE TESTOWE */}
           <p className="cottage-card__availability">
             {availableCount === 1
-              ? t("cottageCard.lastAvailable", { total: totalCount })
+              ? t("cottageCard.lastAvailable", {
+                  total: totalCount,
+                })
               : t("cottageCard.available", {
                   available: availableCount,
                   total: totalCount,
                 })}
           </p>
 
-          {/* CENA POBYTU I PROMOCJA */}
+          {/* CENA POBYTU */}
           <div className="cottage-card__footer">
             <div className="cottage-card__price-wrapper">
+              {/* Cena przed promocją */}
               {hasPromotion && (
                 <span className="cottage-card__price-before">
                   {formatPrice(basePrice, language)}
                 </span>
               )}
 
+              {/* Aktualna cena */}
               <strong
                 className={`cottage-card__price ${
                   hasPromotion ? "cottage-card__price--promotion" : ""
@@ -289,9 +310,11 @@ export default function CottageCard({
                 {formatPrice(price, language)}
               </strong>
 
+              {/* Oszczędności */}
               {hasPromotion && (
                 <span className="cottage-card__savings">
                   <Tag size={14} strokeWidth={1.8} aria-hidden="true" />
+
                   {t("cottageCard.youSave", {
                     amount: formatPrice(discount, language),
                   })}
@@ -316,7 +339,7 @@ export default function CottageCard({
           </div>
         </div>
 
-        {/* DODATKI W JEDNYM KAFELKU */}
+        {/* DODATKI */}
         {isSelected && (
           <section
             className="cottage-card__extras"
@@ -330,13 +353,14 @@ export default function CottageCard({
               {t("cottageCard.extras.title")}
             </h3>
 
-            {/* BALIA — OSOBNO DLA KAŻDEJ POZYCJI REZERWACJI */}
+            {/* BALIA — OSOBNO DLA KAŻDEJ POZYCJI */}
             {selectedCottages.map((cottage, index) => {
               const cottageExtras = extras[cottage.id] ?? {
                 baliaDays: 0,
               };
 
               const baliaPrice = getBaliaPrice(cottageExtras.baliaDays);
+
               const cottageNumber = index + 1;
 
               return (
@@ -363,10 +387,12 @@ export default function CottageCard({
                     <div className="cottage-card__extra-actions">
                       <div className="cottage-card__extra-price">
                         <strong>{formatPrice(baliaPrice, language)}</strong>
+
                         <span>{t("cottageCard.extras.total")}</span>
                       </div>
 
                       <div className="cottage-card__counter">
+                        {/* MINUS */}
                         <button
                           type="button"
                           className="cottage-card__counter-button"
@@ -385,6 +411,7 @@ export default function CottageCard({
                           {cottageExtras.baliaDays}
                         </span>
 
+                        {/* PLUS */}
                         <button
                           type="button"
                           className="cottage-card__counter-button cottage-card__counter-button--plus"
@@ -419,9 +446,11 @@ export default function CottageCard({
 
               <div className="cottage-card__sauna-price">
                 {formatPrice(saunaTotal, language)}
+
                 <span>{t("cottageCard.extras.total")}</span>
               </div>
 
+              {/* WYBÓR DATY I GODZINY SAUNY */}
               <div className="cottage-card__sauna-form">
                 <div className="cottage-card__sauna-field">
                   <label htmlFor="sauna-date">
@@ -469,20 +498,24 @@ export default function CottageCard({
                   onClick={handleAddSauna}
                 >
                   <Plus size={18} aria-hidden="true" />
+
                   {t("cottageCard.extras.addSauna")}
                 </button>
               </div>
 
+              {/* BŁĄD WYBORU SAUNY */}
               {saunaError && (
                 <p className="cottage-card__sauna-error" role="alert">
                   {saunaError}
                 </p>
               )}
 
+              {/* INFORMACJA O MOŻLIWOŚCI ZMIANY TERMINU */}
               <p className="cottage-card__sauna-note">
                 {t("cottageCard.extras.saunaChangeInfo")}
               </p>
 
+              {/* ZAREZERWOWANE SESJE SAUNY */}
               {sortedSaunaSessions.length > 0 && (
                 <div className="cottage-card__sauna-sessions">
                   <h5>{t("cottageCard.extras.selectedSaunaSessions")}</h5>
@@ -517,6 +550,7 @@ export default function CottageCard({
         )}
       </article>
 
+      {/* MODAL ZE SZCZEGÓŁAMI */}
       {isDetailsOpen &&
         createPortal(
           <CottageDetails onClose={() => setIsDetailsOpen(false)} />,

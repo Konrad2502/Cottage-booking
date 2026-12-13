@@ -76,13 +76,20 @@ export default function MainContent({
   onAcceptTerms,
   onSubmitBooking,
 }: MainContentProps) {
-  // Wszystkie domki mają obecnie ten sam cennik.
-  // Pobieramy więc informacje cenowe z pierwszej pozycji.
+  // Wszystkie domki mają obecnie jednakowy cennik.
+  // Pobieramy cenę jednego domku z pierwszej pozycji.
   const firstBookingLine = bookingLines[0];
 
   const cottageBasePrice = firstBookingLine?.cottageBasePrice ?? cottagePrice;
 
   const cottageDiscount = firstBookingLine?.cottageDiscount ?? 0;
+
+  // Unikalny klucz dla wybranego terminu pobytu.
+  // Zmiana dat spowoduje zresetowanie lokalnego stanu CottageCard.
+  const cottageCardKey = [
+    selectedDates?.from?.getTime() ?? "",
+    selectedDates?.to?.getTime() ?? "",
+  ].join("-");
 
   return (
     <main className="main-content">
@@ -98,6 +105,7 @@ export default function MainContent({
           />
         ) : (
           <CottageCard
+            key={cottageCardKey}
             selectedCottages={selectedCottages}
             selectedDates={selectedDates}
             nights={nights}
