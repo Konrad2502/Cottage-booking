@@ -10,8 +10,11 @@
     "typecheck": "tsc --noEmit",
     "seed:cottages": "tsx src/scripts/seedCottages.ts",
     "seed:prices": "tsx src/scripts/seedPriceRules.ts",
+    "seed:availability": "tsx src/scripts/seedAvailabilityDemo.ts",
+    "seed:mutex": "tsx src/scripts/seedReservationMutex.ts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:concurrency": "tsx src/scripts/testConcurrentBookings.ts"
   },
   "keywords": [],
   "author": "",

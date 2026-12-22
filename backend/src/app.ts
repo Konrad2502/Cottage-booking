@@ -4,12 +4,14 @@ import cors from "cors";
 import dotenv from "dotenv";
 
 import pricingRoutes from "./routes/pricingRoutes";
+import availabilityRoutes from "./routes/availabilityRoutes";
+import bookingRoutes from "./routes/bookingRoutes";
 
 dotenv.config();
 
 const app = express();
 
-// Zezwalamy na połączenia z naszego frontendu
+// Middleware
 app.use(
   cors({
     origin:
@@ -18,10 +20,9 @@ app.use(
   }),
 );
 
-// Obsługa JSON
-app.use(express.json());
+app.use(express.json({ limit: "20kb" }));
 
-// Sprawdzanie działania serwera
+// Health check
 app.get("/api/health", (_req, res) => {
   res.status(200).json({
     status: "ok",
@@ -29,7 +30,30 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-// Rejestracja tras związanych z cenami
+// Pricing API
 app.use("/api/pricing", pricingRoutes);
+
+// Availability API
+app.use("/api/availability", availabilityRoutes);
+
+// Booking API - diagnostics
+console.log("NODE_ENV:", process.env.NODE_ENV);
+
+console.log(
+  "ENABLE_DEV_BOOKING_HOLDS:",
+  process.env.ENABLE_DEV_BOOKING_HOLDS,
+);
+
+// Booking routes enabled only in development
+if (
+  process.env.NODE_ENV !== "production" &&
+  process.env.ENABLE_DEV_BOOKING_HOLDS === "true"
+) {
+  console.log("Booking routes registered!");
+
+  app.use("/api/bookings", bookingRoutes);
+} else {
+  console.log("Booking routes DISABLED!");
+}
 
 export default app;
